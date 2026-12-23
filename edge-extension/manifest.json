@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "播放列表监控 YouTube Cookies 同步",
+  "version": "1.0.0",
+  "description": "当播放列表监控检测到 YouTube 登录失效或手动同步时，将当前 Edge 的 YouTube Cookies 安全同步到本机应用。",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "cookies",
+    "nativeMessaging",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*.youtube.com/*",
+    "https://youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "同步 YouTube Cookies 到播放列表监控"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw56oYiXHDfrFIAXecYcMQ6hnUvqEBDp8+kT21s5swQGfJoLTePG64fEQyBmKn29hN5GBbzvdqO/nBfqHyHHRT70aWawqRV0r1ENCzPNdOkStC7UTKRywjddhtUK4FFAX5TXm31bensWzt33ASTg43b1tumY8vYhAugtgtIW6FTh7YihJ6s7DE3KhAaJyPCCALA0oKyjQTrenLjY88yNwFnRfxhpHz8OXmhGGauWPJxqJw99bf+MwMAj09tfJ3QKQQOozccFM/vEmkpMJw0woFylO9IuCdQfZR9mByCZWd8Wv4CQ46Did4MOmNe/m6oPQk0UthpKajk6KcRcwlLXWRQIDAQAB"
+}

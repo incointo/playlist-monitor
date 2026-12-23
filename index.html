@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>播放列表监控</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true"><i data-icon="list-video"></i></span>
+          <span>播放列表监控</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="open-output" class="button button-quiet" type="button"><i data-icon="folder-open"></i>默认下载目录</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page workspace-layout">
+      <aside class="monitor-rail card" aria-labelledby="monitor-list-heading">
+        <div class="rail-heading">
+          <h2 id="monitor-list-heading">监控列表</h2>
+          <button id="playlist-add" class="button button-quiet" type="button"><i data-icon="plus"></i>新增</button>
+        </div>
+        <div class="filters rail-tabs" aria-label="监控分组">
+          <button id="show-active" type="button" aria-pressed="true">使用中</button>
+          <button id="show-archived" type="button" aria-pressed="false">已归档</button>
+        </div>
+        <div id="playlists" class="monitor-list" aria-label="监控列表"></div>
+        <p id="playlists-empty" class="rail-empty">正在读取监控列表…</p>
+      </aside>
+      <div class="workspace-main">
+      <div class="overview">
+        <div class="overview-main">
+          <div id="playlist-eyebrow" class="eyebrow">YouTube</div>
+          <h1 id="playlist-title">播放列表</h1>
+          <p id="playlist-url" class="playlist-url">正在读取监控设置…</p>
+        </div>
+        <div class="overview-actions">
+          <button id="settings-open" class="button button-quiet" type="button"><i data-icon="settings-2"></i>编辑</button>
+          <button id="playlist-archive" class="button button-quiet" type="button"><i data-icon="archive"></i><span id="archive-label">归档</span></button>
+          <button id="check-now" class="button" type="button"><i data-icon="refresh-cw"></i>立即检查</button>
+          <button id="toggle-monitor" class="button button-primary" type="button">
+            <i data-icon="play" id="monitor-play"></i><i data-icon="pause" id="monitor-pause" hidden></i><span id="monitor-label">启动监控</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="action-message" class="action-message tone-warn" role="alert" hidden></div>
+
+      <section class="metrics" aria-label="下载概况">
+        <div class="metric"><span>列表条目</span><strong id="count-seen">—</strong></div>
+        <div class="metric"><span>已完成</span><strong id="count-completed">—</strong></div>
+        <div class="metric"><span>待下载</span><strong id="count-queued">—</strong></div>
+        <div class="metric"><span>需处理</span><strong id="count-failed">—</strong></div>
+      </section>
+
+      <div class="summary-grid">
+        <section class="card activity" aria-labelledby="activity-heading">
+          <div class="card-heading">
+            <h2 id="activity-heading">任务状态</h2>
+            <span id="monitor-state" class="badge tone-neutral"><span class="dot"></span>正在连接</span>
+          </div>
+          <p id="activity-status" class="activity-status" role="status">正在连接本地下载服务…</p>
+          <p id="activity-notice" class="activity-notice" aria-live="polite" hidden></p>
+          <div id="current-task" class="current-task" hidden>
+            <div class="progress-caption">
+              <strong id="current-title"></strong>
+              <span id="current-percent" class="numeric"></span>
+            </div>
+            <progress id="current-progress" max="100" aria-label="当前文件下载进度"></progress>
+            <p id="progress-detail" class="progress-detail"></p>
+          </div>
+          <div class="task-dates">
+            <span>上次检查 <time id="last-check">—</time></span>
+            <span>下次检查 <time id="next-check">—</time></span>
+          </div>
+        </section>
+
+        <section class="card access" aria-labelledby="access-heading">
+          <div class="card-heading">
+            <h2 id="access-heading"><i data-icon="key-round"></i>Cookies</h2>
+            <span id="cookie-state" class="badge tone-neutral">—</span>
+          </div>
+          <p id="cookie-description" class="cookie-description">从已登录的浏览器导出 Netscape 格式的 TXT 文件。</p>
+          <p id="edge-sync-status" class="edge-sync-status">正在检查 Edge 扩展连接…</p>
+          <div class="access-actions">
+            <button id="sync-edge-cookies" class="button" type="button" disabled><i data-icon="refresh-cw"></i>从 Edge 同步</button>
+            <button id="import-cookies" class="button" type="button"><i data-icon="file-up"></i>导入 Cookies TXT</button>
+            <button id="edge-setup-open" class="button button-quiet" type="button"><i data-icon="plug"></i>Edge 扩展</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card queue" aria-labelledby="queue-heading">
+        <div class="queue-header">
+          <h2 id="queue-heading">视频列表</h2>
+          <div class="queue-actions">
+            <button id="retry-failed" class="button button-quiet" type="button"><i data-icon="rotate-ccw"></i>重试失败</button>
+            <button id="enqueue-existing" class="button button-quiet" type="button"><i data-icon="list-plus"></i>补下往期</button>
+          </div>
+        </div>
+        <div class="queue-toolbar">
+          <div class="filters" aria-label="视频状态筛选">
+            <button type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button type="button" data-filter="pending" aria-pressed="false">待下载</button>
+            <button type="button" data-filter="completed" aria-pressed="false">已下载</button>
+            <button type="button" data-filter="attention" aria-pressed="false">需处理</button>
+          </div>
+          <label class="search"><i data-icon="search"></i><input id="search-items" type="search" placeholder="搜索标题或序号" aria-label="搜索标题或序号" /></label>
+        </div>
+        <div class="selection-bar">
+          <span id="selection-count" aria-live="polite">已选 0 项</span>
+          <button id="clear-selection" class="button button-quiet" type="button" hidden>清空</button>
+          <button id="use-selection" class="button button-primary" type="button" disabled>下载所选</button>
+        </div>
+        <div id="queue-scroll" class="queue-scroll" tabindex="0" aria-label="视频列表">
+          <table id="queue-table" hidden>
+            <thead><tr><th scope="col" class="mark-col"><input id="select-visible" type="checkbox" aria-label="选择当前筛选结果" /></th><th scope="col" class="index-col">序号</th><th scope="col">视频和文件位置</th><th scope="col" class="state-col">状态</th><th scope="col" class="actions-col">操作</th></tr></thead>
+            <tbody id="queue-body"></tbody>
+          </table>
+          <div id="queue-empty" class="empty">
+            <i data-icon="list-video"></i>
+            <p id="empty-title">正在读取视频队列</p>
+            <span id="empty-detail"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer><i data-icon="panel-top-close"></i>关闭窗口后，已启动的监控会在系统托盘继续运行。</footer>
+      </div>
+    </main>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-heading">
+      <form id="settings-form">
+        <div class="dialog-heading">
+          <h2 id="settings-heading">监控设置</h2>
+          <button id="settings-close" type="button" class="icon-button" aria-label="关闭设置"><i data-icon="x"></i></button>
+        </div>
+        <div class="form-fields">
+          <label>监控名称<input id="name-input" type="text" maxlength="80" required /></label>
+          <label>播放列表或频道链接<input id="playlist-input" type="url" spellcheck="false" placeholder="支持播放列表链接、频道主页 /@handle、/videos 或 /streams" required /></label>
+          <fieldset id="channel-options" class="channel-options" hidden>
+            <legend>频道抓取分类</legend>
+            <div class="tab-checks">
+              <label><input id="tab-videos" type="checkbox" value="videos" />视频 /videos</label>
+              <label><input id="tab-streams" type="checkbox" value="streams" />直播 /streams</label>
+              <label><input id="tab-membership" type="checkbox" value="membership" />会员专享 UUMO</label>
+            </div>
+            <span class="field-hint">自动跳过未开播预约与正在直播；频道抓取命名不带浮动序号，并与已有播放列表跨列表去重。</span>
+          </fieldset>
+          <div class="filter-grid">
+            <label>标题包含关键词（选填）<input id="include-input" type="text" spellcheck="false" placeholder="逗号分隔，如 ASMR, 舒眠, 舔耳" /></label>
+            <label>标题排除关键词（选填）<input id="exclude-input" type="text" spellcheck="false" placeholder="逗号分隔，如 月表, 雜談, 歌回" /></label>
+          </div>
+          <label>登录验证视频链接<input id="probe-input" type="url" spellcheck="false" required /><span class="field-hint">选择当前账号有权播放、且需要登录的视频，用于识别 Cookies 是否仍然可用。</span></label>
+          <label for="download-input">默认下载目录</label>
+          <div class="folder-field">
+            <input id="download-input" type="text" spellcheck="false" placeholder="使用工作目录下的默认视频文件夹" />
+            <button id="choose-download" class="button" type="button">选择目录</button>
+          </div>
+          <span class="field-hint">更改默认目录只影响之后加入的任务。</span>
+          <label for="workspace-input">工作目录（所有列表共用）</label>
+          <div class="folder-field">
+            <input id="workspace-input" type="text" spellcheck="false" required aria-label="工作目录" />
+            <button id="choose-workspace" class="button" type="button">选择目录</button>
+          </div>
+          <span id="workspace-hint" class="field-hint">目录下应有 tools 子文件夹，包含 yt-dlp、Deno、FFmpeg 和 FFprobe。</span>
+          <div class="filter-grid">
+            <label>检查间隔<span class="interval-field"><input id="interval-input" type="number" step="1" min="5" max="1440" required />分钟</span></label>
+            <label>每次抓取上限（选填）<input id="limit-input" type="number" step="10" min="10" max="5000" placeholder="频道默认 100，留空为全部" /></label>
+          </div>
+          <label>下载模式<select id="mode-input"><option value="detect">仅检测</option><option value="auto">自动下载新增</option></select></label>
+        </div>
+        <div id="settings-error" class="action-message tone-warn" role="alert" hidden></div>
+        <div class="dialog-actions">
+          <button id="settings-cancel" type="button" class="button">取消</button>
+          <button id="settings-save" class="button button-primary" type="submit">保存设置</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="file-dialog" aria-labelledby="file-heading">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="file-heading">视频文件</h2><button id="file-close" class="icon-button" type="button" aria-label="关闭文件详情"><i data-icon="x"></i></button></div>
+        <p id="file-title" class="dialog-copy"></p>
+        <div class="path-detail"><span>文件所在位置</span><strong id="file-path"></strong></div>
+        <p id="file-state" class="field-hint"></p>
+        <div id="file-error" class="action-message tone-warn" role="alert" hidden></div>
+        <div class="dialog-actions wrap-actions">
+          <button id="file-relink" class="button" type="button">重新关联</button>
+          <button id="file-move" class="button" type="button">移动文件…</button>
+          <button id="file-reveal" class="button button-primary" type="button">打开所在位置</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="operation-dialog" aria-labelledby="operation-heading">
+      <div class="dialog-inner">
+        <div class="dialog-heading"><h2 id="operation-heading"></h2><button id="operation-close" class="icon-button" type="button" aria-label="关闭操作"><i data-icon="x"></i></button></div>
+        <p id="operation-copy" class="dialog-copy"></p>
+        <div id="operation-folder" class="operation-folder" hidden>
+          <label for="destination-input">保存到</label>
+          <div class="folder-field">
+            <input id="destination-input" type="text" readonly />
+            <button id="choose-destination" class="button" type="button">选择目录</button>
+            <button id="reset-destination" class="button" type="button" hidden>使用默认</button>
+          </div>
+        </div>
+        <ul id="operation-items" class="operation-items" hidden></ul>
+        <p id="operation-summary" class="field-hint" hidden></p>
+        <div id="move-progress-panel" class="current-task" hidden>
+          <p id="move-progress-label" class="progress-detail" role="status"></p>
+          <progress id="move-progress" max="100" aria-label="成品移动进度"></progress>
+        </div>
+        <div id="operation-error" class="action-message tone-warn" role="alert" hidden></div>
+        <div class="dialog-actions">
+          <button id="operation-cancel" type="button" class="button">取消</button>
+          <button id="operation-confirm" type="button" class="button button-primary">确认</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="edge-dialog" aria-labelledby="edge-heading">
+      <div class="dialog-inner">
+        <div class="dialog-heading">
+          <h2 id="edge-heading">Edge 扩展自动同步</h2>
+          <button id="edge-close" class="icon-button" type="button" aria-label="关闭 Edge 扩展设置"><i data-icon="x"></i></button>
+        </div>
+        <div class="edge-meta">
+          <span id="edge-dialog-badge" class="badge tone-neutral"><span class="dot"></span>未连接</span>
+          <span id="edge-host-badge" class="badge tone-neutral">桥接未注册</span>
+        </div>
+        <p id="edge-dialog-summary" class="dialog-copy">安装并启用配套 Edge 扩展后，启动应用或检测到 Cookies 失效时会自动从 Edge 读取并同步 YouTube Cookies。</p>
+        <div class="path-detail">
+          <span>扩展目录</span>
+          <strong id="edge-extension-dir">—</strong>
+        </div>
+        <div class="path-detail">
+          <span>固定扩展 ID</span>
+          <strong id="edge-extension-id">—</strong>
+        </div>
+        <ol class="edge-steps">
+          <li>在 Edge 地址栏打开 <code>edge://extensions</code>，开启「开发人员模式」。</li>
+          <li>点击「加载解压缩的扩展」，选择上方「扩展目录」。</li>
+          <li>扩展连接后，检测到登录失效会自动同步，也可点击扩展图标手动推送。</li>
+        </ol>
+        <div id="edge-error" class="action-message tone-warn" role="alert" hidden></div>
+        <div class="dialog-actions wrap-actions">
+          <button id="edge-install-bridge" class="button" type="button">安装 / 修复本地桥接</button>
+          <button id="edge-open-dir" class="button" type="button">打开扩展目录</button>
+          <button id="edge-done" class="button button-primary" type="button">关闭</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
