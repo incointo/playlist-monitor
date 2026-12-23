@@ -12,19 +12,19 @@ fn main() {
     if args.iter().any(|arg| arg == "--flat-playlist") {
         let target = args.last().map(String::as_str).unwrap_or("");
         if target.contains("/@fixturechannel/videos") {
-            println!(r#"MONITOR_ENTRY:{{"id":"chvid000001","title":"TAKOASMR：短篇 掏耳","playlist_index":1,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
-            println!(r#"MONITOR_ENTRY:{{"id":"chvid000002","title":"普通游戏直播","playlist_index":2,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
-            println!(r#"MONITOR_ENTRY:{{"id":"chvid000003","title":"12月 月表 ASMR","playlist_index":3,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
-            println!(r#"MONITOR_ENTRY:{{"id":"fixture0002","title":"ASMR 已有成品","playlist_index":4,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"chvid000001","title":"专题教程：第一期","playlist_index":1,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"chvid000002","title":"普通日常直播","playlist_index":2,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"chvid000003","title":"12月 预告 专题教程","playlist_index":3,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"fixture0002","title":"专题教程 已有成品","playlist_index":4,"live_status":"not_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
             return;
         }
         if target.contains("/@fixturechannel/streams") {
-            println!(r#"MONITOR_ENTRY:{{"id":"chstrm00001","title":"ASMR 即将开播","playlist_index":1,"live_status":"is_upcoming","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
-            println!(r#"MONITOR_ENTRY:{{"id":"chstrm00002","title":"深夜貼貼ASMR回放","playlist_index":2,"live_status":"was_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"chstrm00001","title":"专题教程 即将开播","playlist_index":1,"live_status":"is_upcoming","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"chstrm00002","title":"深夜访谈专题教程回放","playlist_index":2,"live_status":"was_live","availability":"public","channel_id":"UCfixtureChan0000000001"}}"#);
             return;
         }
         if target.contains("list=UUMOfixtureChan0000000001") {
-            println!(r#"MONITOR_ENTRY:{{"id":"chmem000001","title":"睡前哄睡ASMR","playlist_index":1,"live_status":"was_live","availability":"subscriber_only","channel_id":"UCfixtureChan0000000001"}}"#);
+            println!(r#"MONITOR_ENTRY:{{"id":"chmem000001","title":"会员专享专题教程","playlist_index":1,"live_status":"was_live","availability":"subscriber_only","channel_id":"UCfixtureChan0000000001"}}"#);
             return;
         }
         println!(r#"MONITOR_ENTRY:{{"id":"fixture0001","title":"历史视频","playlist_index":1}}"#);

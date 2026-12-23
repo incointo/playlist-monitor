@@ -542,17 +542,17 @@ fn channel_monitor_merges_tabs_filters_keywords_skips_upcoming_and_deduplicates(
         members_only: false,
     });
 
-    // Add a channel monitor covering Videos + Streams + Membership with ASMR include / 月表 exclude.
+    // Add a channel monitor covering Videos + Streams + Membership with include/exclude filters.
     let mut channel_settings = Settings::new(workspace);
-    channel_settings.name = "频道 ASMR".into();
+    channel_settings.name = "频道专题".into();
     channel_settings.playlist_url = "https://www.youtube.com/@fixturechannel".into();
     channel_settings.channel_tabs = vec![
         ChannelTab::Videos,
         ChannelTab::Streams,
         ChannelTab::Membership,
     ];
-    channel_settings.title_include = vec!["ASMR".into()];
-    channel_settings.title_exclude = vec!["月表".into()];
+    channel_settings.title_include = vec!["专题教程".into()];
+    channel_settings.title_exclude = vec!["预告".into()];
     channel_settings.fetch_limit = Some(50);
     let channel_settings = channel_settings.normalize().unwrap();
     store.playlists.push(Playlist::new(channel_settings.clone()));
@@ -578,9 +578,9 @@ fn channel_monitor_merges_tabs_filters_keywords_skips_upcoming_and_deduplicates(
     let session = runtime.lock();
     let channel = find_playlist(&session.store, channel_settings.playlist_id()).unwrap();
     let ids: Vec<&str> = channel.items.iter().map(|item| item.id.as_str()).collect();
-    // Should include: chvid000001 (Videos ASMR), fixture0002 (cross-list dedup),
-    // chstrm00002 (Streams ASMR replay), chmem000001 (Membership UUMO ASMR).
-    // Should exclude: chvid000002 (no ASMR), chvid000003 (excluded 月表), chstrm00001 (is_upcoming).
+    // Should include: chvid000001 (Videos match), fixture0002 (cross-list dedup),
+    // chstrm00002 (Streams replay match), chmem000001 (Membership UUMO match).
+    // Should exclude: chvid000002 (missing keyword), chvid000003 (excluded keyword), chstrm00001 (is_upcoming).
     assert_eq!(ids, vec!["chvid000001", "fixture0002", "chstrm00002", "chmem000001"]);
 
     // Cross-list dedup marks fixture0002 as Completed pointing to the existing playlist file.

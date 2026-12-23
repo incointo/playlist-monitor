@@ -2,18 +2,13 @@
 
 本文记录针对 `playlist-monitor`（播放列表监控）接入 Edge 扩展自动同步 YouTube Cookies 的调研结论、技术可行性评估、完整架构设计与验收标准。
 
-## 1. 调研结果
+## 1. 架构选型背景
 
-1. **GitHub 公开仓库检查**：检索账号 `incointo` 下的公开仓库（`GFWListManager`、`xiaojian`、`jiaolong-mode-viewer`、`my-opencode-deepseek-config`、`incointo.github.io`、`SuperMap`、`-`），未包含 Gemini 余额 OpenCode 插件仓库。
-2. **本地实现定位**：
-   - OpenCode 插件：`%USERPROFILE%\.config\opencode\plugins\gemini-balance-local\dist\gui-experimental.cjs`
-   - Edge 扩展与 Native Messaging 宿主：`%LOCALAPPDATA%\OpenCode\GeminiBalance\`
-     - `edge-extension/manifest.json`（MV3，固定 RSA-2048 SPKI `"key"`，ID 为 `eapabpfjekbeggomkhmmaihbanidmken`）
-     - `edge-extension/background.js`（使用 `chrome.runtime.connectNative` 与 `chrome.alarms` 维持长连接和重连）
-     - `native/edge-host.json` 与 `native/GeminiBalanceHost.exe`
-   - Edge 用户级注册表：`HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.opencodex.gemini_balance`
+为在 Windows 桌面端稳定获取当前 Edge 会话的 YouTube Cookies，同时避免管理员权限、本地监听端口与额外运行时依赖，本方案采用「Edge MV3 扩展 ↔ Windows Native Messaging（stdio 4 字节小端长度前缀 + JSON）↔ 本地状态/请求目录 ↔ 桌面应用」通信架构：
 
-该模式采用「Edge MV3 扩展 ↔ Windows Native Messaging（stdio 4 字节小端长度前缀 + JSON）↔ 本地状态/请求目录 ↔ 桌面应用」通信，无需管理员权限、不开放本地 TCP 端口、仅允许指定扩展 ID 通信。
+- **扩展端（MV3）**：使用 `chrome.runtime.connectNative` 与 `chrome.alarms` 维持和宿主程序的按需连接与重连。
+- **宿主端（纯 Rust）**：在 `src-tauri` 内新增无依赖独立二进制 `playlist-monitor-edge-host.exe`（`[[bin]]`），通过用户级注册表项 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\local.playlistmonitor.edge_host` 注册，无需管理员权限。
+- **安全边界**：不开放本地 TCP 端口，宿主清单通过 `allowed_origins` 仅允许固定 ID 的配套扩展调用。
 
 ## 2. 技术可行性与安全性评估
 

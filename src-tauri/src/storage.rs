@@ -1314,24 +1314,24 @@ mod tests {
         let folder = tempdir().unwrap();
         let mut settings = Settings::new(folder.path());
         settings.playlist_url = "https://www.youtube.com/@fixturechannel".into();
-        settings.title_include = vec!["ASMR".into(), "  asmr ".into(), "舒眠".into()];
-        settings.title_exclude = vec!["月表".into()];
+        settings.title_include = vec!["教程".into(), "  教程 ".into(), "访谈".into()];
+        settings.title_exclude = vec!["预告".into()];
         settings.auto_download = true;
         settings.fetch_limit = Some(50);
         let settings = settings.normalize().unwrap();
-        assert_eq!(settings.title_include, vec!["ASMR", "舒眠"]);
-        assert!(settings.matches_title("深夜ASMR陪睡"));
-        assert!(!settings.matches_title("12月 月表 ASMR"));
-        assert!(!settings.matches_title("普通游戏直播"));
+        assert_eq!(settings.title_include, vec!["教程", "访谈"]);
+        assert!(settings.matches_title("深夜访谈专题"));
+        assert!(!settings.matches_title("12月 预告 教程"));
+        assert!(!settings.matches_title("普通日常直播"));
 
         let mut list = Playlist::new(settings);
-        let mut member_video = video("aaaaaaaaaaa", "會限 ASMR 哄睡", 1);
+        let mut member_video = video("aaaaaaaaaaa", "会员专享教程专题", 1);
         member_video.members_only = true;
         list.reconcile_with_options(
             vec![
                 member_video,
                 video("bbbbbbbbbbb", "普通杂谈", 2),
-                video("ccccccccccc", "12月 月表 ASMR", 3),
+                video("ccccccccccc", "12月 预告 教程", 3),
             ],
             &ExistingFiles::new(),
             true,
@@ -1342,7 +1342,7 @@ mod tests {
 
         // Partial refresh with a newer video keeps the older item without marking Removed.
         list.reconcile_with_options(
-            vec![video("ddddddddddd", "最新舒眠直播", 1)],
+            vec![video("ddddddddddd", "最新访谈直播", 1)],
             &ExistingFiles::new(),
             true,
         );
