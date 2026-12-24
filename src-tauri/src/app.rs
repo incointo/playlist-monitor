@@ -1302,11 +1302,10 @@ fn download_pending_inner(
             item.state = ItemState::Downloading;
             item.reason = None;
         })?;
-        let result = tools.download_with_options(
+        let result = tools.download(
             &video,
             &runtime.cookie_path,
             &output,
-            !settings.is_channel(),
             &runtime.cancel,
             |progress| {
                 runtime.lock().progress = Some(progress);

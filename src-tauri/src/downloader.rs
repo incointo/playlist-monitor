@@ -324,24 +324,11 @@ impl Tools {
         }
     }
 
-    #[cfg(test)]
     pub fn download(
         &self,
         video: &Video,
         cookie: &Path,
         output_dir: &Path,
-        cancel: &AtomicBool,
-        progress: impl FnMut(Progress),
-    ) -> Result<PathBuf, Failure> {
-        self.download_with_options(video, cookie, output_dir, true, cancel, progress)
-    }
-
-    pub fn download_with_options(
-        &self,
-        video: &Video,
-        cookie: &Path,
-        output_dir: &Path,
-        use_index_prefix: bool,
         cancel: &AtomicBool,
         mut progress: impl FnMut(Progress),
     ) -> Result<PathBuf, Failure> {
@@ -353,11 +340,7 @@ impl Tools {
         let template = find_partial(output_dir, &video.id)
             .map(|stem| format!("{}.%(ext)s", stem.replace('%', "%%")))
             .unwrap_or_else(|| {
-                if use_index_prefix {
-                    format!("{:03} - %(title).100s [%(id)s].%(ext)s", video.index)
-                } else {
-                    "%(title).100s [%(id)s].%(ext)s".to_owned()
-                }
+                "%(upload_date,release_date&{} - |)s%(title).100s [%(id)s].%(ext)s".to_owned()
             });
 
         let mut command = self.ytdlp(Some(cookie));

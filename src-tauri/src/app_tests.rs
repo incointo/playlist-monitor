@@ -192,6 +192,16 @@ fn new_video_waits_for_login_then_downloads_after_cookie_import() {
     let state = Store::load(&runtime.store_path, settings.clone()).unwrap();
     assert_eq!(state.playlists[0].items[0].state, ItemState::Known);
     assert_eq!(state.playlists[0].items[1].state, ItemState::Completed);
+    let playlist_file = state.playlists[0].items[1].file_path.as_ref().unwrap();
+    assert!(
+        playlist_file
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("20261220 - "),
+        "expected date prefix for playlist download: {}",
+        playlist_file.display()
+    );
     assert!(scan_existing(&settings.output_dir())
         .unwrap()
         .contains_key("fixture0002"));
@@ -613,6 +623,6 @@ fn channel_monitor_merges_tabs_filters_keywords_skips_upcoming_and_deduplicates(
         .as_ref()
         .unwrap();
     let name = saved.file_name().unwrap().to_string_lossy();
-    assert!(!name.starts_with("00"), "unexpected index prefix in {name}");
+    assert!(name.starts_with("20261220 - "), "unexpected date prefix in {name}");
     assert!(name.ends_with("[chmem000001].mkv"), "unexpected filename {name}");
 }

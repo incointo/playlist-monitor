@@ -55,8 +55,8 @@ fn main() {
         .unwrap_or("");
     let video_url = args.last().map(String::as_str).unwrap_or("");
     let vid = video_url.rsplit('=').next().unwrap_or("fixture0002");
-    let filename = if output_template.starts_with("%(title)") {
-        format!("频道测试 [{vid}].mkv")
+    let filename = if output_template.contains("upload_date") {
+        format!("20261220 - 标题 [{vid}].mkv")
     } else if vid == "fixture0002" {
         "002 - 新增视频 [fixture0002].mkv".to_owned()
     } else {
